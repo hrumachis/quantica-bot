@@ -1,0 +1,19 @@
+{
+  "list": [
+    {
+      "email": "xlikegod@gmail.com",
+      "password": "admin123",
+      "proxy": null
+    },
+    {
+      "email": "quantica.dracaris@gmail.com",
+      "password": "admin123",
+      "proxy": null
+    },
+    {
+      "email": "quantica.vanhelsing@gmail.com",
+      "password": "admin123",
+      "proxy": null
+    }
+  ]
+}

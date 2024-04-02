@@ -10,26 +10,43 @@ export class Tasks {
     return this.tasks.length;
   }
 
+  public getAllTasks() {
+    return this.tasks;
+  }
+
+  public getFreeTasksCount() {
+    return this.maxTasks - this.getTotalTasks();
+  }
+
   isSpaceAvailable() {
     return this.getTotalTasks() < this.maxTasks;
   }
 
-  // ---> Actions
-  checkTasks() {
-    let updateNeed = false;
-
-    this.tasks.forEach((task) => {
-      if (task.isDone()) {
-        this.tasks.splice(this.tasks.indexOf(task), 1);
-        this.upgradingIds.delete(task.getId());
-        updateNeed = true;
-      }
-    });
-
-    return updateNeed;
+  // ---> Setters
+  setMaxTasks(maxTasks: number) {
+    this.maxTasks = maxTasks;
   }
 
-  addNewTask(duration: Date, name: string, id: string, type: any) {
+  // ---> Actions
+  public getDoneTasks() {
+    return this.tasks.filter((task) => task.isDone());
+  }
+
+  public removeTasksByIds(ids: string[]) {
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const taskIndex = this.tasks.findIndex((task) => task.getId() === id);
+
+      if (taskIndex === -1) {
+        continue;
+      }
+
+      this.tasks.splice(taskIndex, 1);
+      this.upgradingIds.delete(id);
+    }
+  }
+
+  addNewTask(duration: Date, name: string, id: string, type: number) {
     if (this.upgradingIds.has(id)) {
       return;
     }
@@ -47,10 +64,12 @@ export class Tasks {
 
     for (let i = 1; i <= this.maxTasks; i++) {
       const worker = this.tasks[i - 1];
+
       const workerJob =
         worker != undefined
           ? `\x1b[34m${worker.getName()} ${worker.getReadableTimeLeft()}\x1b[0m`
           : '\x1b[34mIdle\x1b[0m';
+
       console.log(`${i}: ${workerJob}`);
     }
 

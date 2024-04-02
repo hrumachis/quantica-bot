@@ -23,15 +23,17 @@ export class Task {
 
   public getReadableTimeLeft() {
     const timeLeft = this.getTimeLeft();
+
+    if (this.isDone()) {
+      return 'Done';
+    }
+
     const hours = Math.floor(timeLeft / 3600000);
     const minutes = Math.floor((timeLeft - hours * 3600000) / 60000);
+
     const seconds = Math.floor(
       (timeLeft - hours * 3600000 - minutes * 60000) / 1000,
     );
-
-    if (hours < 0) {
-      return 'Done';
-    }
 
     return `${hours}:${minutes}:${seconds}`;
   }
@@ -46,7 +48,6 @@ export class Task {
 
   // ---> Boolean
   public isDone() {
-    const now = new Date();
-    return now > this.end;
+    return new Date() >= this.end;
   }
 }

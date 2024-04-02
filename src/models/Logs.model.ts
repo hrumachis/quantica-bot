@@ -1,9 +1,12 @@
 export class Logs {
   private list: any[] = [];
-  private max: number = 10;
+  private max: number = 20;
 
   public addLog(log: any) {
-    this.list.push(log);
+    this.list.push({
+      time: new Date().toLocaleTimeString(),
+      log,
+    });
 
     if (this.list.length > this.max) {
       this.list.shift();
@@ -16,7 +19,6 @@ export class Logs {
 
     for (let i = 0; i < this.list.length; i++) {
       console.log(this.list[i]);
-      console.log();
     }
   }
 }

@@ -6,6 +6,10 @@ export class Value {
   }
 
   // ---> Getters
+  public getValue() {
+    return this.value;
+  }
+
   public getReadableValue() {
     return this.value.toLocaleString(undefined, {
       minimumFractionDigits: 0,

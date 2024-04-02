@@ -1,69 +1,51 @@
-import { Api } from '../Api';
+import { PotionType } from './Potions';
+import { User } from './User.model';
 
 export class Chest {
-  private claimDate: Date | null = null;
-  private baseId: string | null = null;
+  private _claimTimestamp: number = 0;
+  private _user: User;
 
-  // ---> Setters
-  public setClaimDate(claimDate: Date) {
-    this.claimDate = claimDate;
+  constructor(user: User) {
+    this._user = user;
   }
 
-  public setBaseId(baseId: string) {
-    this.baseId = baseId;
+  // ---> Setters
+  public setClaimDate(claimDate: number) {
+    this._claimTimestamp = claimDate;
   }
 
   // ---> Getters
   public getTimeLeft() {
-    if (this.claimDate === null) {
-      return null;
-    }
-
-    const now = new Date();
-    const timeLeft = (this.claimDate as any) - (now as any);
-
-    return timeLeft;
+    return this._claimTimestamp - Date.now();
   }
 
   public getReadableTimeLeft() {
-    if (this.claimDate === null) {
-      return 'No date';
-    }
-
     const timeLeft = this.getTimeLeft();
 
-    if (timeLeft === null) {
-      return 'No date';
+    if (timeLeft <= 0) {
+      return 'Ready';
     }
 
     const hours = Math.floor(timeLeft / 3600000);
     const minutes = Math.floor((timeLeft - hours * 3600000) / 60000);
+
     const seconds = Math.floor(
       (timeLeft - hours * 3600000 - minutes * 60000) / 1000,
     );
-
-    if (hours < 0) {
-      return 'Ready';
-    }
 
     return `${hours}:${minutes}:${seconds}`;
   }
 
   // ---> Booleans
   public isClaimable() {
-    if (this.claimDate === null) {
-      return false;
-    }
-
-    const now = new Date();
-    return now > this.claimDate;
+    return Date.now() >= this._claimTimestamp;
   }
 
   // ---> Actions
   public render() {
     console.log(`\x1b[4mChest\x1b[0m`);
 
-    if (this.claimDate === null) {
+    if (this._claimTimestamp === null) {
       console.log(`\x1b[34mNot claimed\x1b[0m`);
     } else {
       console.log(`\x1b[34mClaimable in ${this.getReadableTimeLeft()}\x1b[0m`);
@@ -73,17 +55,24 @@ export class Chest {
   }
 
   public async claim() {
-    if (this.baseId === null) {
-      return;
+    try {
+      await this._user.getApi().claimChest();
+
+      const user = await this._user.getApi().getUser();
+
+      this._claimTimestamp = new Date(user.chest.claimAt).getTime() + 1000;
+    } catch (error) {
+      this._claimTimestamp += 1000 * 10; // 10 s
     }
-
-    await Api.claimChest(this.baseId);
-
-    // now plus 1 hour
-    this.claimDate = new Date(new Date().getTime() + 3600000);
   }
 
   public async process() {
+    if (!this._user.getPotions().isActive(PotionType.BendingPotion)) {
+      if (this._user.getPotions().hasPotion(PotionType.BendingPotion)) {
+        await this._user.getPotions().usePotion(PotionType.BendingPotion);
+      }
+    }
+
     if (!this.isClaimable()) {
       return;
     }

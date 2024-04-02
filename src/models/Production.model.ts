@@ -12,6 +12,16 @@ export class Production {
   private p9: Value = new Value(0);
   private p10: Value = new Value(0);
 
+  public getAverageTier1() {
+    return (
+      (this.p1.getValue() +
+        this.p2.getValue() +
+        this.p3.getValue() +
+        this.p4.getValue()) /
+      4
+    );
+  }
+
   // ---> Setters
   setProduction(
     p1: number,
@@ -62,6 +72,7 @@ export class Production {
       this.p7.getReadableValue().length,
       this.p8.getReadableValue().length,
     );
+
     const p1 = this.p1.getReadableValue().padStart(maxLength, ' ');
     const p2 = this.p2.getReadableValue().padStart(maxLength, ' ');
     const p3 = this.p3.getReadableValue().padStart(maxLength, ' ');

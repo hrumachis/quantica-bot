@@ -12,6 +12,15 @@ export class Resources {
   private r9: Value = new Value(0);
   private r10: Value = new Value(0);
 
+  public isTier1Above(amount: number) {
+    return (
+      this.r1.getValue() >= amount &&
+      this.r2.getValue() >= amount &&
+      this.r3.getValue() >= amount &&
+      this.r4.getValue() >= amount
+    );
+  }
+
   // ---> Setters
   setResources(
     r1: number,
@@ -92,6 +101,7 @@ export class Resources {
       this.r9.getReadableValue().length,
       this.r10.getReadableValue().length,
     );
+
     const r1 = this.r1.getReadableValue().padStart(maxLength, ' ');
     const r2 = this.r2.getReadableValue().padStart(maxLength, ' ');
     const r3 = this.r3.getReadableValue().padStart(maxLength, ' ');

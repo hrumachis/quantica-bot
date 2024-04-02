@@ -12,6 +12,16 @@ export class Storage {
   private r9: Value = new Value(0);
   private r10: Value = new Value(0);
 
+  public getAverageTier1() {
+    return (
+      (this.r1.getValue() +
+        this.r2.getValue() +
+        this.r3.getValue() +
+        this.r4.getValue()) /
+      4
+    );
+  }
+
   // ---> Setters
   setStorages(
     r1: number,
@@ -78,6 +88,7 @@ export class Storage {
       this.r9.getReadableValue().length,
       this.r10.getReadableValue().length,
     );
+
     const r1 = this.r1.getReadableValue().padStart(maxLength, ' ');
     const r2 = this.r2.getReadableValue().padStart(maxLength, ' ');
     const r3 = this.r3.getReadableValue().padStart(maxLength, ' ');

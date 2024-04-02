@@ -5,12 +5,13 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start:dev": "npx nodemon"
+    "start:dev": "npx nodemon",
+    "start": "ts-node ./src/index.ts"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^0.27.2"
+    "axios": "^1.6.8"
   },
   "devDependencies": {
     "@types/jest": "^29.5.4",

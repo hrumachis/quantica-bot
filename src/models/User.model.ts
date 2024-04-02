@@ -1,13 +1,49 @@
 import { Api } from '../Api';
 import { Base } from './Base.model';
 import { Chest } from './Chest.model';
+import { Expeditions } from './Expeditions';
+import { HeroModel } from './Hero.model';
+import { Logs } from './Logs.model';
+import { Potions } from './Potions';
 
 export class User {
-  private email = 'xlikegod@gmail.com';
-  private password = 'admin123';
+  private email;
+  private password;
   private online = false;
   private bases: Base[] = [];
-  private chest: Chest = new Chest();
+  private chest: Chest = new Chest(this);
+  private readonly potions: Potions = new Potions(this);
+  private readonly hero: HeroModel = new HeroModel();
+  private readonly expeditions: Expeditions = new Expeditions({ user: this });
+  private api = new Api();
+  private logs: Logs;
+
+  constructor(args: { logs: Logs; email: string; password: string }) {
+    this.logs = args.logs;
+    this.email = args.email;
+    this.password = args.password;
+  }
+
+  // ---> Getters
+  public getEmail() {
+    return this.email;
+  }
+
+  public getLogs() {
+    return this.logs;
+  }
+
+  public getPotions() {
+    return this.potions;
+  }
+
+  public getHero() {
+    return this.hero;
+  }
+
+  public getApi() {
+    return this.api;
+  }
 
   // ---> Setters
   setOnline(online: boolean) {
@@ -34,8 +70,9 @@ export class User {
     await this.chest.process();
   }
 
-  public renderBases() {
+  public render() {
     this.chest.render();
+    this.potions.renderActvePotions();
 
     for (const base of this.bases) {
       base.render();
@@ -43,34 +80,30 @@ export class User {
   }
 
   async login() {
-    for (let i = 0; i <= 10000; i++) {
     console.log(`login ${this.email} ${this.password}`);
-    const res = await Api.login(this.email, this.password);
-    // const bases: any = res.user.bases;
+    const res = await this.api.login(this.email, this.password);
+    const bases: any = res.user.bases;
 
     console.log(`login response`, JSON.stringify(res, null, 2));
 
-    // for (const baseData of bases) {
-    //     const base = new Base();
-    //     // const baseData = bases[1];
+    for (const baseData of bases) {
+      const base = new Base(baseData.id, this);
 
-    //     base.setId(baseData.id);
-    //     base.setName(baseData.name);
-    //     base.setPopulation(baseData.population);
+      base.setName(baseData.name);
+      base.setPopulation(baseData.population);
 
-    //     this.bases.push(base);
-    // }
+      this.bases.push(base);
+    }
 
-    // this.chest.setBaseId(this.bases[0].getId() as string);
-    // this.chest.setClaimDate(new Date(res.user.chest.claimAt));
+    this.chest.setClaimDate(new Date(res.user.chest.claimAt).getTime());
+    this.potions.loadByLoginData(res);
 
-    // this.online = true;
-}
+    this.online = true;
   }
 
   async logout() {
     console.log(`logout ${this.email}`);
-    const res = await Api.logout();
+    const res = await this.api.logout();
 
     console.log(res);
 

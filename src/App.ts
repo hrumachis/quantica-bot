@@ -1,36 +1,38 @@
-import { Logs } from './models/Logs.model';
-import { User } from './models/User.model';
+import { UserService } from './services/User.service';
 
 export class App {
-  private logs: Logs = new Logs();
-  private user: User = new User();
-  private FPS: number = 1;
+  private static instance: App;
+  private userService: UserService = UserService.getInstance();
+  private FPS: number = 1 / 5;
+
+  public static getInstance() {
+    if (!App.instance) {
+      App.instance = new App();
+    }
+
+    return App.instance;
+  }
+
+  private constructor() {
+    this.userService.loadUsers();
+  }
 
   start() {
     this.loop();
   }
 
   async shutdown() {
-    await this.user.logout();
+    await this.userService.logout();
   }
 
   render() {
-    console.clear();
-    this.user.renderBases();
-    this.logs.render();
+    // console.clear();
+    // this.user.render();
+    // this.logs.render();
   }
 
   async process() {
-    try {
-      if (!this.user.isOnline()) {
-        await this.user.login();
-        await this.user.updateBases();
-      }
-
-      await this.user.process();
-    } catch (e) {
-      this.logs.addLog(e);
-    }
+    await this.userService.process();
   }
 
   async loop() {
