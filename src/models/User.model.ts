@@ -1,6 +1,7 @@
 import { Api } from '../Api';
 import { Base } from './Base.model';
 import { Chest } from './Chest.model';
+import { EventCoins } from './EventCoins';
 import { Expeditions } from './Expeditions';
 import { HeroModel } from './Hero.model';
 import { Logs } from './Logs.model';
@@ -11,7 +12,8 @@ export class User {
   private password;
   private online = false;
   private bases: Base[] = [];
-  private chest: Chest = new Chest(this);
+  private readonly chest: Chest = new Chest(this);
+  private readonly _eventCoins: EventCoins = new EventCoins(this);
   private readonly potions: Potions = new Potions(this);
   private readonly hero: HeroModel = new HeroModel();
   private readonly expeditions: Expeditions = new Expeditions({ user: this });
@@ -68,10 +70,12 @@ export class User {
     }
 
     await this.chest.process();
+    await this._eventCoins.process();
   }
 
   public render() {
     this.chest.render();
+    this._eventCoins.render();
     this.potions.renderActvePotions();
 
     for (const base of this.bases) {

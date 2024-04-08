@@ -3,7 +3,7 @@ import { UserService } from './services/User.service';
 export class App {
   private static instance: App;
   private userService: UserService = UserService.getInstance();
-  private FPS: number = 1 / 5;
+  private FPS: number = 1 / 30;
 
   public static getInstance() {
     if (!App.instance) {

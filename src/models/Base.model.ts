@@ -169,14 +169,6 @@ export class BuildProductionTask {
       CENTER_BUILDING_TYPE.EmptySpot,
     );
 
-    // console.log(
-    //   base.getUser().getEmail(),
-    //   base.getName(),
-    //   'BuildProductionTask:emptySpotCount',
-    //   emptySpotCount,
-    //   count,
-    // );
-
     if (emptySpotCount < count) {
       return false;
     }

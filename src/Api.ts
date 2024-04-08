@@ -41,6 +41,12 @@ export class Api {
     return res;
   }
 
+  public async claimEventCoins() {
+    const res = await this.request('POST', '/secure/claimEvent', {});
+
+    return res;
+  }
+
   public async starforge(id: string) {
     const res = await this.request('POST', '/secure/trainRPG', {
       key: id,
@@ -179,7 +185,7 @@ export class Api {
     }
 
     try {
-      if (this.lastRateLimitRemaining < 1) {
+      if (this.lastRateLimitRemaining < 8) {
         console.log('Rate limit reached, waiting 1s');
 
         await new Promise((resolve) => setTimeout(resolve, 1000));
