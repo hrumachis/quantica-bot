@@ -5,6 +5,7 @@ import * as users from '../data/users.json';
 export class UserService {
   private static instance: UserService;
   private list: User[] = [];
+  private _play: boolean = true;
 
   public static getInstance() {
     if (!UserService.instance) {
@@ -29,13 +30,25 @@ export class UserService {
           logs: new Logs(),
           email: user.email,
           password: user.password,
+          sleepDuration: user.sleepDuration,
+          emailConfirmed: user.confirmed,
         }),
       );
     }
   }
 
   public async process() {
+    if (!this._play) {
+      return;
+    }
+
     for (const user of this.list) {
+      if (user.isSleeping()) {
+        continue;
+      }
+
+      console.log(new Date(), user.getEmail(), 'Processing');
+
       try {
         if (!user.isOnline()) {
           await user.login();
@@ -50,8 +63,12 @@ export class UserService {
   }
 
   public async logout() {
+    this._play = false;
+
     for (const user of this.list) {
-      await user.logout();
+      try {
+        await user.logout();
+      } catch (e) {}
     }
   }
 }

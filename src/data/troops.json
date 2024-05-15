@@ -1,0 +1,81 @@
+{
+  "list": [
+    {
+      "count": 151629,
+      "spd": 275,
+      "type": "t1",
+      "name": "Aegis",
+      "selectedCount": null
+    },
+    {
+      "count": 216282,
+      "spd": 275,
+      "type": "t2",
+      "name": "Sentinel",
+      "selectedCount": null
+    },
+    {
+      "count": 227004,
+      "spd": 300,
+      "type": "t3",
+      "name": "Solaris",
+      "selectedCount": null
+    },
+    {
+      "count": 9169,
+      "spd": 300,
+      "type": "t4",
+      "name": "Celestia",
+      "selectedCount": null
+    },
+    {
+      "count": 901,
+      "spd": 400,
+      "type": "t5",
+      "name": "Hyperion",
+      "selectedCount": null
+    },
+    {
+      "count": 727,
+      "spd": 250,
+      "type": "t6",
+      "name": "Nebulon",
+      "selectedCount": null
+    },
+    {
+      "count": 0,
+      "spd": 300,
+      "type": "t7",
+      "name": "Helios",
+      "selectedCount": null
+    },
+    {
+      "count": 0,
+      "spd": 350,
+      "type": "t8",
+      "name": "Stellarium",
+      "selectedCount": null
+    },
+    {
+      "count": 0,
+      "spd": 400,
+      "type": "t9",
+      "name": "Cosmosis",
+      "selectedCount": null
+    },
+    {
+      "count": 14444,
+      "spd": 660,
+      "type": "t10",
+      "name": "Quantum",
+      "selectedCount": 14444
+    },
+    {
+      "count": 1,
+      "spd": 703,
+      "type": "hero",
+      "name": "Hero",
+      "selectedCount": 1
+    }
+  ]
+}

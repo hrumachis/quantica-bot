@@ -13,11 +13,80 @@ export class Resources {
   private r10: Value = new Value(0);
 
   public isTier1Above(amount: number) {
-    return (
-      this.r1.getValue() >= amount &&
-      this.r2.getValue() >= amount &&
-      this.r3.getValue() >= amount &&
-      this.r4.getValue() >= amount
+    return this.getMinTier1() >= amount;
+  }
+
+  public isTier2Above(amount: number) {
+    return this.getMinTier2() >= amount;
+  }
+
+  public getR1() {
+    return this.r1;
+  }
+
+  public getR2() {
+    return this.r2;
+  }
+
+  public getR3() {
+    return this.r3;
+  }
+
+  public getR4() {
+    return this.r4;
+  }
+
+  public getTier1() {
+    return {
+      r1: this.r1.getValue(),
+      r2: this.r2.getValue(),
+      r3: this.r3.getValue(),
+      r4: this.r4.getValue(),
+    };
+  }
+
+  public getTier2() {
+    return {
+      r5: this.r5.getValue(),
+      r6: this.r6.getValue(),
+      r7: this.r7.getValue(),
+      r8: this.r8.getValue(),
+    };
+  }
+
+  public getMinTier1() {
+    return Math.min(
+      this.r1.getValue(),
+      this.r2.getValue(),
+      this.r3.getValue(),
+      this.r4.getValue(),
+    );
+  }
+
+  public getMinTier2() {
+    return Math.min(
+      this.r5.getValue(),
+      this.r6.getValue(),
+      this.r7.getValue(),
+      this.r8.getValue(),
+    );
+  }
+
+  public getMaxTier1() {
+    return Math.max(
+      this.r1.getValue(),
+      this.r2.getValue(),
+      this.r3.getValue(),
+      this.r4.getValue(),
+    );
+  }
+
+  public getMaxTier2() {
+    return Math.max(
+      this.r5.getValue(),
+      this.r6.getValue(),
+      this.r7.getValue(),
+      this.r8.getValue(),
     );
   }
 

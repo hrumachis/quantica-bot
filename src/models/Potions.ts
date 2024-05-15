@@ -2,12 +2,23 @@ import { POTION_NAME } from '../constants';
 import { User } from './User.model';
 
 export interface IPotion {
+  active: boolean;
   type: PotionType;
   until: number;
+  durationHours: number;
   amount: number;
 }
 
 export enum PotionType {
+  ChestPotion = 1,
+  LuckPotion = 2,
+  InstantPotion = 3,
+  ExtraPotion = 4,
+  DurationPotion = 6,
+  WorkPotion = 8,
+  DiscountPotion = 9,
+  ProductionPotion = 10,
+  StoragePotion = 11,
   BendingPotion = 19,
 }
 
@@ -19,22 +30,39 @@ export class Potions {
     this._user = user;
   }
 
-  public loadByLoginData(data: any) {
-    const potions = data.user.potions;
-    const bendingPotion = potions[PotionType.BendingPotion];
+  public async loadPotions() {
+    const { availablePotions } = await this._user.getApi().getPotions();
 
-    if (bendingPotion === undefined) {
-      return;
+    for (const [index, potion] of availablePotions.entries()) {
+      const type = index + 1;
+
+      if (type === undefined) {
+        continue;
+      }
+
+      if (this._potions.has(type)) {
+        continue;
+      }
+
+      this.setPotion({
+        active: potion.active,
+        type,
+        amount: potion.amount,
+        until: new Date(potion.until).getTime(),
+        durationHours: potion.durationHours,
+      });
+
+      console.log(new Date(), 'Potions:loadPotions', type);
     }
-
-    this.setPotion({
-      type: PotionType.BendingPotion,
-      amount: bendingPotion.amount,
-      until: new Date(bendingPotion.until).getTime(),
-    });
   }
 
-  public setPotion(args: { type: PotionType; amount: number; until: number }) {
+  public async reloadPotions() {
+    this._potions.clear();
+
+    await this.loadPotions();
+  }
+
+  public setPotion(args: IPotion) {
     this._potions.set(args.type, args);
   }
 
@@ -42,10 +70,22 @@ export class Potions {
     return this._potions.get(type);
   }
 
+  public areManyActive(potions: PotionType[]) {
+    for (const potion of potions) {
+      if (!this.isActive(potion)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   public isActive(type: PotionType) {
     const potion = this.getPotionByType(type);
 
     if (potion === undefined) {
+      console.log(new Date(), 'Potions:isActive', 'potion is undefined');
+
       return false;
     }
 
@@ -55,6 +95,15 @@ export class Potions {
     //   Date.now(),
     //   potion.until > Date.now(),
     // );
+
+    console.log(
+      new Date(),
+      'Potion:isActive',
+      potion.type,
+      potion.until,
+      Date.now(),
+      potion.until > Date.now(),
+    );
 
     return potion.until > Date.now();
   }
@@ -100,15 +149,81 @@ export class Potions {
     const potion = this._potions.get(type);
 
     if (potion === undefined) {
+      console.log(new Date(), 'Potions:usePotion', type, 'potion is undefined');
+
       return;
     }
 
     await this._user.getApi().activatePotion(type);
 
-    const hours = 1.75;
-    const duration = hours * 3600000;
-
     potion.amount -= 1;
+
+    if (!potion.durationHours) {
+      console.log(new Date(), 'Potions:usePotion', type, 'no duration');
+
+      return;
+    }
+
+    const duration = potion.durationHours * 3600000;
+
     potion.until = Date.now() + duration;
+    console.log(new Date(), 'Potions:usePotion', type, potion);
+  }
+
+  public async process() {
+    await this.reloadPotions();
+    await this.processProductionBoostPotions();
+    await this.processEssentialPotions();
+  }
+
+  public async processProductionBoostPotions() {
+    console.log(new Date(), 'Potions:processProductionBoostPotions');
+
+    if (this.isActive(PotionType.DurationPotion)) {
+      return;
+    }
+
+    const potions = [PotionType.ProductionPotion, PotionType.StoragePotion];
+
+    for (const potion of potions) {
+      if (!this.isActive(potion)) {
+        if (this.hasPotion(potion)) {
+          await this.usePotion(potion);
+        }
+      }
+    }
+  }
+
+  public async processEssentialPotions() {
+    console.log(new Date(), 'Potions:processEssentialPotions');
+
+    // Check if essential potions are running
+    if (
+      this.areManyActive([PotionType.DiscountPotion, PotionType.WorkPotion])
+    ) {
+      return;
+    }
+
+    // Use essential potions and extra potion
+    // Check duration potion
+    if (!this.isActive(PotionType.DurationPotion)) {
+      if (this.hasPotion(PotionType.DurationPotion)) {
+        await this.usePotion(PotionType.DurationPotion);
+      }
+    }
+
+    const potions = [
+      PotionType.DiscountPotion,
+      PotionType.WorkPotion,
+      PotionType.ExtraPotion,
+    ];
+
+    for (const potion of potions) {
+      if (!this.isActive(potion)) {
+        if (this.hasPotion(potion)) {
+          await this.usePotion(potion);
+        }
+      }
+    }
   }
 }

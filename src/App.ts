@@ -1,9 +1,10 @@
+import { TradingService } from './services/Trading.service';
 import { UserService } from './services/User.service';
 
 export class App {
   private static instance: App;
   private userService: UserService = UserService.getInstance();
-  private FPS: number = 1 / 30;
+  private FPS: number = 30;
 
   public static getInstance() {
     if (!App.instance) {
@@ -25,22 +26,14 @@ export class App {
     await this.userService.logout();
   }
 
-  render() {
-    // console.clear();
-    // this.user.render();
-    // this.logs.render();
-  }
-
   async process() {
+    TradingService.getInstance().process();
     await this.userService.process();
   }
 
   async loop() {
-    this.render();
     await this.process();
-
-    setTimeout(() => {
-      this.loop();
-    }, 1000 / this.FPS);
+    await new Promise((resolve) => setTimeout(resolve, 1000 / this.FPS));
+    await this.loop();
   }
 }

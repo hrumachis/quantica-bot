@@ -54,24 +54,55 @@ export class Chest {
     console.log();
   }
 
+  public async renewData() {
+    const user = await this._user.getApi().getUser();
+
+    this._claimTimestamp = new Date(user.chest.claimAt).getTime() + 1000;
+
+    console.log(new Date(), 'Chest:renewData', this.getReadableTimeLeft());
+  }
+
   public async claim() {
     try {
       await this._user.getApi().claimChest();
-
-      const user = await this._user.getApi().getUser();
-
-      this._claimTimestamp = new Date(user.chest.claimAt).getTime() + 1000;
+      await this.renewData();
+      console.log(new Date(), 'Chest:claimed', this.getReadableTimeLeft());
     } catch (error) {
       this._claimTimestamp += 1000 * 10; // 10 s
     }
   }
 
-  public async process() {
+  public async checkToUseBendingPotion() {
+    // Don't use bending potion if we have chest potion
+    if (this._user.getPotions().hasPotion(PotionType.ChestPotion)) {
+      return;
+    }
+
     if (!this._user.getPotions().isActive(PotionType.BendingPotion)) {
       if (this._user.getPotions().hasPotion(PotionType.BendingPotion)) {
         await this._user.getPotions().usePotion(PotionType.BendingPotion);
       }
     }
+  }
+
+  public async process() {
+    console.log(new Date(), 'Chest:process');
+
+    // Check if we have more than 30 minutes left
+    if (!this.isClaimable()) {
+      if (this.getTimeLeft() > 1000 * 60 * 30) {
+        if (!this._user.getPotions().isActive(PotionType.DurationPotion)) {
+          if (!this._user.getPotions().isActive(PotionType.ChestPotion)) {
+            if (this._user.getPotions().hasPotion(PotionType.ChestPotion)) {
+              await this._user.getPotions().usePotion(PotionType.ChestPotion);
+              await this.renewData();
+            }
+          }
+        }
+      }
+    }
+
+    await this.checkToUseBendingPotion();
 
     if (!this.isClaimable()) {
       return;

@@ -3,7 +3,37 @@
     {
       "email": "xlikegod@gmail.com",
       "password": "admin123",
-      "proxy": null
+      "proxy": null,
+      "sleepDuration": 40000,
+      "confirmed": true
+    },
+    {
+      "email": "quantica.xelena@gmail.com",
+      "password": "admin123",
+      "proxy": null,
+      "sleepDuration": 5000,
+      "confirmed": false
+    },
+    {
+      "email": "quantica.nivinda@gmail.com",
+      "password": "admin123",
+      "proxy": null,
+      "sleepDuration": 5000,
+      "confirmed": false
+    },
+    {
+      "email": "quantica.legolas@gmail.com",
+      "password": "admin123",
+      "proxy": null,
+      "sleepDuration": 5000,
+      "confirmed": false
+    },
+    {
+      "email": "quantica.ostas@gmail.com",
+      "password": "admin123",
+      "proxy": null,
+      "sleepDuration": 5000,
+      "confirmed": false
     }
   ]
 }

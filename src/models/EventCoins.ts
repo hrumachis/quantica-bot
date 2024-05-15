@@ -65,6 +65,8 @@ export class EventCoins {
   }
 
   public async process() {
+    console.log(new Date(), 'EventCoins:process');
+
     if (!this.isClaimable()) {
       return;
     }

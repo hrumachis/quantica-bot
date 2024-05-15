@@ -9,6 +9,18 @@ export enum CENTER_BUILDING_TYPE {
   DioxideStorage = 7,
   GravitonsStorage = 8,
   DarkMatterStorage = 9,
+  Converter = 10,
+  BasicDiscounter = 15,
+  AscendedDiscounter = 16,
+  CarbonBooster = 20,
+  TitaniumBooster = 21,
+  AntimatterBooster = 22,
+  DarkEssenceBooster = 23,
+  Army = 26,
+  Laboratory = 28,
+  Transcom = 30,
+  ExpensionHouse = 32,
+  Hospital = 34,
 }
 
 export enum BUILDING_NAME {
@@ -21,6 +33,17 @@ export enum BUILDING_NAME {
   '_7' = 'Dioxide storage',
   '_8' = 'Gravitons storage',
   '_9' = 'Dark matter storage',
+  '_10' = 'Converter',
+  '_15' = 'Basic discounter',
+  '_16' = 'Ascended discounter',
+  '_20' = 'Carbon booster',
+  '_21' = 'Titanium booster',
+  '_22' = 'Antimatter booster',
+  '_23' = 'Dark essence booster',
+  '_26' = 'Army',
+  '_30' = 'Transcom',
+  '_32' = 'Expension house',
+  '_34' = 'Hospital',
 }
 
 export enum MINE_BUILDING_TYPE {
@@ -47,5 +70,6 @@ export enum BUILDING_PRODUCTION_NAME {
 }
 
 export enum POTION_NAME {
+  '_1' = 'Luck potion',
   '_19' = 'Bending potion',
 }

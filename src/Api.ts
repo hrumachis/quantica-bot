@@ -8,6 +8,7 @@ export class Api {
   private static readonly url = 'https://api.quantica.space';
   private token: string | null = null;
   private lastRateLimitRemaining = 10;
+  private reset = 0;
 
   private agent = new https.Agent({
     rejectUnauthorized: false,
@@ -27,24 +28,44 @@ export class Api {
     return res;
   }
 
+  public async traderEqualise(args: {
+    equaliser: {
+      r1: number;
+      r2: number;
+      r3: number;
+      r4: number;
+      r5: number;
+      r6: number;
+      r7: number;
+      r8: number;
+      r9: number;
+      r10: number;
+    };
+    baseId: number;
+    basic: boolean;
+  }) {
+    return this.request('POST', '/secure/traderEqualise', args);
+  }
+
+  public async donateClan(args: {
+    baseId: number;
+    payload: { r1: number; r2: number; r3: number; r4: number };
+  }) {
+    return this.request('POST', '/secure/donateClan', args);
+  }
+
   public async activatePotion(type: PotionType) {
-    const res = await this.request('POST', '/secure/activatePotion', {
+    return this.request('POST', '/secure/activatePotion', {
       id: type.toString(),
     });
-
-    return res;
   }
 
   public async claimChest() {
-    const res = await this.request('POST', '/secure/claimChest', {});
-
-    return res;
+    return this.request('POST', '/secure/claimChest', {});
   }
 
   public async claimEventCoins() {
-    const res = await this.request('POST', '/secure/claimEvent', {});
-
-    return res;
+    return this.request('POST', '/secure/claimEvent', {});
   }
 
   public async starforge(id: string) {
@@ -77,8 +98,125 @@ export class Api {
     return res;
   }
 
+  public async startExpedition(expedition: string) {
+    const res = await this.request('POST', '/secure/startExpedition', {
+      expedition,
+    });
+
+    return res;
+  }
+
+  public async healHero() {
+    const res = await this.request('POST', '/secure/healHero', {});
+
+    return res;
+  }
+
   public async getUser() {
     const res = await this.request('GET', '/secure/getUser', {});
+
+    return res;
+  }
+
+  public async getPotions() {
+    const res = await this.request('GET', '/secure/getPotions', {});
+
+    return res;
+  }
+
+  public async getRPG() {
+    const res = await this.request('GET', '/secure/getRPG', {});
+
+    return res;
+  }
+
+  public async getSupportPerks() {
+    const res = await this.request('GET', '/secure/getSupportPerks', {});
+
+    return res;
+  }
+
+  public async trainRPG(skill: string) {
+    const res = await this.request('POST', '/secure/trainRPG', {
+      key: skill,
+    });
+
+    return res;
+  }
+
+  public async useItem(item: number, value: string) {
+    const res = await this.request('POST', '/secure/useItem', {
+      key: item,
+      value,
+    });
+
+    return res;
+  }
+
+  public async getWeakestTargets(args: {
+    baseId: number;
+    filter: string;
+    radius: number;
+    strongest: boolean;
+  }) {
+    const res = await this.request('POST', '/secure/getWeakestTargets', args);
+
+    return res;
+  }
+
+  public async getMovementInfo(args: {
+    baseId: number;
+    mode: string;
+    targetBaseId: number;
+  }) {
+    const res = await this.request('POST', '/secure/getMovementInfo', args);
+
+    return res;
+  }
+
+  public async getAttackTimeSecondsAndPower(args: {
+    baseId: number;
+    distance: number;
+    troops: any[];
+  }) {
+    const res = await this.request(
+      'POST',
+      '/secure/getAttackTimeSecondsAndPower',
+      args,
+    );
+
+    return res;
+  }
+
+  public async attack(args: {
+    fromBaseId: number;
+    toBaseId: number;
+    troops: any[];
+  }) {
+    const res = await this.request('POST', '/secure/attack', args);
+
+    return res;
+  }
+
+  public async addEmptyBaseBuilding(args: { baseId: number; spot: number }) {
+    const res = await this.request(
+      'POST',
+      '/secure/addEmptyBaseBuilding',
+      args,
+    );
+
+    return res;
+  }
+
+  public async addEmptyProductionBuilding(args: {
+    baseId: number;
+    spot: number;
+  }) {
+    const res = await this.request(
+      'POST',
+      '/secure/addEmptyProductionBuilding',
+      args,
+    );
 
     return res;
   }
@@ -109,6 +247,34 @@ export class Api {
     });
 
     return res;
+  }
+
+  public async traderSend(args: {
+    payload: {
+      1: number;
+      2: number;
+      3: number;
+      4: number;
+    };
+    receiverBaseId: number;
+    senderBaseId: number;
+  }) {
+    const res = await this.request('POST', '/secure/traderSend', args);
+
+    return res;
+  }
+
+  public async traderGet(baseId: number) {
+    const res = await this.request('POST', '/secure/traderGet', {
+      baseId,
+    });
+
+    return res;
+  }
+
+  // In milliseconds
+  public getReadableResetTimerInMilliseconds() {
+    return this.reset * 1000 - Date.now();
   }
 
   public async startBuildingProduction(args: {
@@ -142,7 +308,28 @@ export class Api {
     return res;
   }
 
+  public async getReports(page: number) {
+    const res = await this.request('POST', '/secure/getReports', {
+      page,
+    });
+
+    return res;
+  }
+
+  public async deleteReportsByIds(ids: string[]) {
+    const res = await this.request('POST', '/secure/deleteReportsByIds', {
+      ids,
+    });
+
+    return res;
+  }
+
   public async request(method: any, endpoint: any, data: any) {
+    // sleep 100-300ms
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.floor(Math.random() * 200) + 100),
+    );
+
     const url = `${Api.url}${endpoint}`;
 
     const headers: any = {
@@ -185,10 +372,27 @@ export class Api {
     }
 
     try {
-      if (this.lastRateLimitRemaining < 8) {
-        console.log('Rate limit reached, waiting 1s');
+      if (this.lastRateLimitRemaining <= 2) {
+        const randomCooldown = Math.floor(Math.random() * 100) + 0; // 1-2s
 
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        console.log(
+          new Date(),
+          method,
+          endpoint,
+          this.lastRateLimitRemaining,
+          this.getReadableResetTimerInMilliseconds(),
+          `Rate limit reached, waiting ${randomCooldown}ms`,
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, randomCooldown));
+      } else {
+        console.log(
+          new Date(),
+          method,
+          endpoint,
+          this.lastRateLimitRemaining,
+          this.getReadableResetTimerInMilliseconds(),
+        );
       }
 
       const res = await axios(options);
@@ -198,6 +402,7 @@ export class Api {
       }
 
       this.lastRateLimitRemaining = res.headers['x-ratelimit-remaining'];
+      this.reset = res.headers['x-ratelimit-reset'];
 
       return res.data;
     } catch (e) {

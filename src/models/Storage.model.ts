@@ -22,6 +22,19 @@ export class Storage {
     );
   }
 
+  public getMinTier1() {
+    return Math.min(
+      this.r1.getValue(),
+      this.r2.getValue(),
+      this.r3.getValue(),
+      this.r4.getValue(),
+    );
+  }
+
+  public isTier1Above(amount: number) {
+    return this.getMinTier1() >= amount;
+  }
+
   // ---> Setters
   setStorages(
     r1: number,

@@ -2,238 +2,36 @@ import {
   BUILDING_NAME,
   BUILDING_PRODUCTION_NAME,
   CENTER_BUILDING_TYPE,
-  MINE_BUILDING_TYPE,
 } from '../constants';
+import { BuildProductionTask } from '../tasks/build/BuildProduction.task';
+import { BuildStorageTask } from '../tasks/build/BuildStorage.task';
+import { UpgradeCentralTask } from '../tasks/upgrade/UpgradeCentral.task';
+import { UpgradeProductionTask } from '../tasks/upgrade/UpgradeProduction.task';
+import { UpgradeStorageTask } from '../tasks/upgrade/UpgradeStorage.task';
 import { Buildings } from './Buildings.model';
 import { Production } from './Production.model';
 import { Resources } from './Resources.model';
 import { Storage } from './Storage.model';
 import { Tasks } from './Tasks.model';
 import { User } from './User.model';
-
-export class UpgradeCentralTask {
-  static async do(buildings: Buildings, base: Base) {
-    const central = buildings.findByType(CENTER_BUILDING_TYPE.Central);
-
-    if (!central) {
-      const emptySpot = buildings.findByType(CENTER_BUILDING_TYPE.EmptySpot);
-
-      if (!emptySpot) {
-        return false;
-      }
-
-      if (!base.getResources().isTier1Above(100)) {
-        return true;
-      }
-
-      await base.startBuilding({
-        emptySpotId: emptySpot.id,
-        buildingType: CENTER_BUILDING_TYPE.Central,
-      });
-
-      return true;
-    }
-
-    if (central.upgrading) {
-      return false;
-    }
-
-    if (central.level >= central.maxLevel) {
-      return false;
-    }
-
-    if (central.level >= 12) {
-      return false;
-    }
-
-    if (!base.getResources().isTier1Above(1000)) {
-      return true;
-    }
-
-    await base.upgradeBuilding(central.id);
-
-    return true;
-  }
-}
-
-export class BuildStorageTask {
-  static async do(buildings: Buildings, base: Base) {
-    let count = buildings.getHigherDiffCount([
-      CENTER_BUILDING_TYPE.CarbonStorage,
-      CENTER_BUILDING_TYPE.TitaniumStorage,
-      CENTER_BUILDING_TYPE.AntimatterStorage,
-      CENTER_BUILDING_TYPE.DarkEssenceStorage,
-    ]);
-
-    if (count <= 0) {
-      count = 4;
-    }
-
-    const emptySpotCount = buildings.getCountByType(
-      CENTER_BUILDING_TYPE.EmptySpot,
-    );
-
-    // console.log(
-    //   base.getUser().getEmail(),
-    //   base.getName(),
-    //   'BuildStorageTask:emptySpotCount',
-    //   emptySpotCount,
-    //   count,
-    // );
-
-    if (emptySpotCount < count) {
-      return false;
-    }
-
-    const building = buildings.getLowestCountByTypes([
-      CENTER_BUILDING_TYPE.CarbonStorage,
-      CENTER_BUILDING_TYPE.TitaniumStorage,
-      CENTER_BUILDING_TYPE.AntimatterStorage,
-      CENTER_BUILDING_TYPE.DarkEssenceStorage,
-    ]);
-
-    const totalCount = buildings.getTotalCount();
-
-    if (building.count > 0 && totalCount < 15) {
-      return false;
-    }
-
-    const emptySpot = buildings.findByType(CENTER_BUILDING_TYPE.EmptySpot);
-
-    if (!emptySpot) {
-      return false;
-    }
-
-    if (!base.getResources().isTier1Above(100)) {
-      return true;
-    }
-
-    await base.startBuilding({
-      emptySpotId: emptySpot.id,
-      buildingType: building.type,
-    });
-
-    return true;
-  }
-}
-
-export class UpgradeStoragesTask {
-  static async do(buildings: Buildings, base: Base) {
-    // Check for t2 first
-    const buildingT2 = buildings.findLowestLevelByTypes([
-      CENTER_BUILDING_TYPE.DiamondsStorage,
-      CENTER_BUILDING_TYPE.DioxideStorage,
-      CENTER_BUILDING_TYPE.GravitonsStorage,
-      CENTER_BUILDING_TYPE.DarkMatterStorage,
-    ]);
-
-    if (buildingT2) {
-      try {
-        await base.upgradeBuilding(buildingT2.id);
-
-        return;
-      } catch (e) {}
-    }
-
-    const building = buildings.findLowestLevelByTypes([
-      CENTER_BUILDING_TYPE.CarbonStorage,
-      CENTER_BUILDING_TYPE.TitaniumStorage,
-      CENTER_BUILDING_TYPE.AntimatterStorage,
-      CENTER_BUILDING_TYPE.DarkEssenceStorage,
-    ]);
-
-    if (building) {
-      await base.upgradeBuilding(building.id);
-    }
-  }
-}
-
-export class BuildProductionTask {
-  static async do(buildings: Buildings, base: Base) {
-    let count =
-      4 -
-      buildings.getHigherDiffCount([
-        MINE_BUILDING_TYPE.CarbonMine,
-        MINE_BUILDING_TYPE.TitaniumMine,
-        MINE_BUILDING_TYPE.AntimatterExtractor,
-        MINE_BUILDING_TYPE.DarkEssenceCollector,
-      ]);
-
-    if (count > 4) {
-      count = 4;
-    } else if (count <= 0) {
-      count = 4;
-    }
-
-    const emptySpotCount = buildings.getCountByType(
-      CENTER_BUILDING_TYPE.EmptySpot,
-    );
-
-    if (emptySpotCount < count) {
-      return false;
-    }
-
-    const building = buildings.getLowestCountByTypes([
-      MINE_BUILDING_TYPE.CarbonMine,
-      MINE_BUILDING_TYPE.TitaniumMine,
-      MINE_BUILDING_TYPE.AntimatterExtractor,
-      MINE_BUILDING_TYPE.DarkEssenceCollector,
-    ]);
-
-    const totalCount = buildings.getTotalCount();
-
-    if (building.count > 0 && totalCount < 15) {
-      return false;
-    }
-
-    const emptySpot = buildings.findByType(CENTER_BUILDING_TYPE.EmptySpot);
-
-    if (!emptySpot) {
-      return false;
-    }
-
-    if (!base.getResources().isTier1Above(100)) {
-      return true;
-    }
-
-    await base.startBuildingProduction({
-      emptySpotId: emptySpot.id,
-      buildingType: building.type,
-    });
-
-    return true;
-  }
-}
-
-export class UpgradeProductionTask {
-  public static async do(buildingsProduction: Buildings, base: any) {
-    const buildingT2 = buildingsProduction.findLowestLevelByTypes([
-      MINE_BUILDING_TYPE.DiamondsMine,
-      MINE_BUILDING_TYPE.DioxideMine,
-      MINE_BUILDING_TYPE.GravitonsCollector,
-      MINE_BUILDING_TYPE.DarkMatterCollector,
-    ]);
-
-    if (buildingT2) {
-      try {
-        await base.upgradeProductionBuilding(buildingT2.id);
-
-        return;
-      } catch (e) {}
-    }
-
-    const building = buildingsProduction.findLowestLevelByTypes([
-      MINE_BUILDING_TYPE.CarbonMine,
-      MINE_BUILDING_TYPE.TitaniumMine,
-      MINE_BUILDING_TYPE.AntimatterExtractor,
-      MINE_BUILDING_TYPE.DarkEssenceCollector,
-    ]);
-
-    if (building) {
-      await base.upgradeProductionBuilding(building.id);
-    }
-  }
-}
+import { UpgradeBoosterTask } from '../tasks/upgrade/UpgradeBooster.task';
+import { UpgradeTranscomTask } from '../tasks/upgrade/UpgradeTranscom.task';
+import { Transcom } from './Transcom.model';
+import { AddCenterLandTask } from '../tasks/misc/AddCenterLand.task';
+import { BuildExpensionHouseTask } from '../tasks/build/BuildExpensionHouse.task';
+import { BuildTranscomTask } from '../tasks/build/BuildTranscom.task';
+import { BuildBoosterTask } from '../tasks/build/BuildBooster.task';
+import { UpgradeExpensionHouseTask } from '../tasks/upgrade/UpgradeExpensionHouse.task';
+import { AddMineLandTask } from '../tasks/misc/AddMineLand.task';
+import { BuildBasicDiscounterTask } from '../tasks/build/BuildBasicDiscounter.task';
+import { UpgradeBasicDiscounterTask } from '../tasks/upgrade/UpgradeBasicDiscounter.task';
+import { UpgradeHospitalTask } from '../tasks/upgrade/UpgradeHospital.task';
+import { BuildLaboratoryTask } from '../tasks/build/BuildLaboratory.task';
+import { BuildArmyTask } from '../tasks/build/BuildArmy.task';
+import { BuildConverterTask } from '../tasks/build/BuildConverter.task';
+import { UpgradeArmyTask } from '../tasks/upgrade/UpgradeArmy.task';
+import { UpgradeConverterTask } from '../tasks/upgrade/UpgradeConverter.task';
+import { UpgradeLaboratoryTask } from '../tasks/upgrade/UpgradeLaboratory.task';
 
 export class Base {
   private readonly id: number;
@@ -245,11 +43,17 @@ export class Base {
   private tasks: Tasks = new Tasks();
   private buildings: Buildings = new Buildings('base');
   private buildingsProduction: Buildings = new Buildings('production');
+  private readonly _transcom: Transcom;
+  private readonly _isMain: boolean;
+
   private user: User;
 
-  constructor(id: number, user: User) {
+  constructor(id: number, user: User, isMain: boolean) {
     this.id = id;
     this.user = user;
+    this._isMain = isMain;
+
+    this._transcom = new Transcom({ user: this.user, base: this });
   }
 
   // ---> Getters
@@ -275,6 +79,18 @@ export class Base {
 
   public getStorage() {
     return this.storage;
+  }
+
+  public getCenterBuildingsModel() {
+    return this.buildings;
+  }
+
+  public getProductionBuildingsModel() {
+    return this.buildingsProduction;
+  }
+
+  public isMain() {
+    return this._isMain;
   }
 
   // ---> Setters
@@ -428,34 +244,63 @@ export class Base {
 
   public async checkToDoTasks() {
     if (!this.tasks.isSpaceAvailable()) {
-      this.user.getLogs().addLog({
-        base: this.name,
-        text: 'No space for more tasks',
-      });
+      console.log(
+        new Date(),
+        this.user.getEmail(),
+        this.name,
+        'No space available for new tasks',
+      );
 
       return;
     }
 
+    const builingTasks = [
+      UpgradeCentralTask,
+      UpgradeBoosterTask,
+      UpgradeExpensionHouseTask,
+      UpgradeTranscomTask,
+      UpgradeConverterTask,
+      UpgradeLaboratoryTask,
+      UpgradeArmyTask,
+      UpgradeHospitalTask,
+      UpgradeBasicDiscounterTask,
+      BuildProductionTask,
+      BuildStorageTask,
+      BuildExpensionHouseTask,
+      BuildTranscomTask,
+      BuildBasicDiscounterTask,
+      BuildBoosterTask,
+      BuildLaboratoryTask,
+      BuildArmyTask,
+      BuildConverterTask,
+    ];
+
     try {
       const freeWorkers = this.tasks.getFreeTasksCount();
 
-      for (let i = 0; i < freeWorkers; i++) {
-        if (await UpgradeCentralTask.do(this.buildings, this)) {
-          continue;
+      console.log(
+        new Date(),
+        this.user.getEmail(),
+        this.name,
+        'freeWorkers',
+        freeWorkers,
+      );
+
+      workerFor: for (let i = 0; i < freeWorkers; i++) {
+        for (let j = 0; j < builingTasks.length; j++) {
+          if (await builingTasks[j].do(this)) {
+            continue workerFor;
+          }
         }
 
-        if (await BuildProductionTask.do(this.buildingsProduction, this)) {
-          continue;
-        }
-
-        if (await BuildStorageTask.do(this.buildings, this)) {
-          continue;
-        }
-
-        if (Math.random() > 0.7) {
-          await UpgradeStoragesTask.do(this.buildings, this);
+        if (Math.random() > 0.4) {
+          if (!(await UpgradeStorageTask.do(this))) {
+            await UpgradeProductionTask.do(this);
+          }
         } else {
-          await UpgradeProductionTask.do(this.buildingsProduction, this);
+          if (!(await UpgradeProductionTask.do(this))) {
+            await UpgradeStorageTask.do(this);
+          }
         }
       }
     } catch (e) {
@@ -464,7 +309,19 @@ export class Base {
   }
 
   public async process() {
+    await AddCenterLandTask.do(this);
+    await AddMineLandTask.do(this);
+    await this._transcom.process();
+    await this.getUser().getClan().processBase(this);
     const doneTasks = this.tasks.getDoneTasks();
+
+    console.log(
+      new Date(),
+      'processing',
+      this.id,
+      doneTasks.length,
+      this.tasks.getAllTasks().length,
+    );
 
     if (doneTasks.length > 0) {
       this.tasks.removeTasksByIds(doneTasks.map((task) => task.getId()));
@@ -475,8 +332,6 @@ export class Base {
         doneTasks: JSON.stringify(doneTasks, null, 2),
         tasks: JSON.stringify(this.tasks.getAllTasks(), null, 2),
       });
-
-      await this.update();
     } else {
       this.user.getLogs().addLog({
         base: this.name,
@@ -485,6 +340,7 @@ export class Base {
       });
     }
 
+    await this.update();
     await this.checkToDoTasks();
   }
 
@@ -495,7 +351,10 @@ export class Base {
 
     this.updateInventory(res.inventory);
 
-    this.buildings.setList(res.baseBuildings);
+    this.buildings.setList(
+      res.baseBuildings.filter((item: any) => !Object.keys(item.meta).length),
+    );
+
     this.checkIfUpgrading(this.buildings);
 
     await this.getBuildingsProduction();
