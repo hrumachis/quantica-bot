@@ -30,15 +30,18 @@ export class Combat {
         return;
       }
 
-      if (!this._user.getPotions().isActive(PotionType.LuckPotion)) {
-        if (this._user.getPotions().hasPotion(PotionType.LuckPotion)) {
-          await this._user.getPotions().usePotion(PotionType.LuckPotion);
-        }
-      }
-
-      await this.attackWeakestComet({
+      const attackDone = await this.attackWeakestComet({
         baseId: args.baseId,
       });
+
+      if (attackDone) {
+        // Use luck potion if attack done
+        if (!this._user.getPotions().isActive(PotionType.LuckPotion)) {
+          if (this._user.getPotions().hasPotion(PotionType.LuckPotion)) {
+            await this._user.getPotions().usePotion(PotionType.LuckPotion);
+          }
+        }
+      }
     } catch (e) {}
   }
 
@@ -47,12 +50,6 @@ export class Combat {
     isMainBase: boolean;
   }) {
     const baseInfo = await this._user.getApi().getBaseBundle(args.baseId);
-
-    if (!baseInfo) {
-      console.log(new Date(), 'processEnemyOverhelm', 'No base info found');
-
-      return;
-    }
 
     const countAttacks =
       baseInfo.baseBuildings.filter((item: any) => {
@@ -175,12 +172,22 @@ export class Combat {
         baseId: args.baseId,
       });
 
-      console.log(new Date(), 'attackWeakestComet:findWeakestComet', target);
+      console.log(
+        new Date(),
+        this._user.getEmail(),
+        'attackWeakestComet:findWeakestComet',
+        target,
+      );
 
       if (!target) {
-        console.log(new Date(), 'attackWeakestComet', 'No comet found');
+        console.log(
+          new Date(),
+          this._user.getEmail(),
+          'attackWeakestComet',
+          'No comet found',
+        );
 
-        return;
+        return false;
       }
 
       const info = await this._user.getApi().getMovementInfo({
@@ -189,21 +196,37 @@ export class Combat {
         targetBaseId: target.baseId,
       });
 
-      console.log(new Date(), 'attackWeakestComet:getMovementInfo', info.trops);
+      console.log(
+        new Date(),
+        this._user.getEmail(),
+        'attackWeakestComet:getMovementInfo',
+        info.trops,
+      );
 
       if (!info) {
-        console.log(new Date(), 'attackWeakestComet', 'No movement info found');
+        console.log(
+          new Date(),
+          this._user.getEmail(),
+          'attackWeakestComet',
+          'No movement info found',
+        );
 
-        return;
+        return false;
       }
 
       const heroUnit = info.troops.find((unit: any) => unit.type === 'hero');
 
       if (!heroUnit) {
         this._nextCombatTimestamp = Date.now() + 1000 * 60 * 1; // 2 minutes
-        console.log(new Date(), 'attackWeakestComet', 'No hero unit found');
 
-        return;
+        console.log(
+          new Date(),
+          this._user.getEmail(),
+          'attackWeakestComet',
+          'No hero unit found',
+        );
+
+        return false;
       }
 
       if (heroUnit.count <= 0) {
@@ -211,11 +234,12 @@ export class Combat {
 
         console.log(
           new Date(),
+          this._user.getEmail(),
           'attackWeakestComet',
           `Hero unit is not here, next attack in 2 minutes`,
         );
 
-        return;
+        return false;
       }
 
       const attackTimeSeconds = await this.selectTroopsAndCheckCombatInfo({
@@ -227,12 +251,19 @@ export class Combat {
 
       console.log(
         new Date(),
+        this._user.getEmail(),
         'attackWeakestComet:selectTroopsAndCheckCombatInfo',
         attackTimeSeconds,
       );
 
       if (!attackTimeSeconds) {
-        return;
+        return false;
+      }
+
+      if (!this._user.getPotions().isActive(PotionType.HastePotion)) {
+        if (this._user.getPotions().hasPotion(PotionType.HastePotion)) {
+          await this._user.getPotions().usePotion(PotionType.HastePotion);
+        }
       }
 
       const res = await this._user.getApi().attack({
@@ -241,14 +272,28 @@ export class Combat {
         troops: info.troops,
       });
 
-      console.log(new Date(), 'attackWeakestComet:attack', res);
+      console.log(
+        new Date(),
+        this._user.getEmail(),
+        'attackWeakestComet:attack',
+        res,
+      );
 
       if (res.success) {
         this._nextCombatTimestamp = Date.now() + 1000 * attackTimeSeconds * 2; // 5 minutes
       }
     } catch (e) {
-      console.error(new Date(), 'attackWeakestComet:error', e);
+      console.error(
+        new Date(),
+        this._user.getEmail(),
+        'attackWeakestComet:error',
+        e,
+      );
+
+      return false;
     }
+
+    return true;
   }
 
   public async selectTroopsAndCheckCombatInfo(args: {
@@ -269,20 +314,75 @@ export class Combat {
       troops: troops,
     });
 
+    if (!combatInfo) {
+      console.log(
+        new Date(),
+        this._user.getEmail(),
+        'selectTroopsAndCheckCombatInfo',
+        'No combat info found',
+      );
+
+      return false;
+    }
+
     const attackerPower = combatInfo.totalAtkPower / 5;
     const defenderPower = target.recommendedAttackPower;
 
     if (attackerPower < defenderPower) {
-      console.log(
-        new Date(),
-        'attackWeakestComet',
-        'Power is not enough',
-        combatInfo.totalAtkPower,
-        attackerPower,
-        defenderPower,
-      );
+      // Select all troops and try again
+      troops[0].selectedCount = troops[0].count; // Select all Neptun units
+      troops[1].selectedCount = troops[1].count; // Select all Hyperion units
+      troops[2].selectedCount = troops[2].count; // Select all Neptun units
+      troops[3].selectedCount = troops[3].count; // Select all Neptun units
+      troops[4].selectedCount = troops[4].count; // Select all Hyperion units
+      troops[5].selectedCount = troops[5].count; // Select all Neptun units
+      troops[6].selectedCount = troops[6].count; // Select all Neptun units
+      troops[7].selectedCount = troops[7].count; // Select all Neptun units
+      troops[8].selectedCount = troops[8].count; // Select all Neptun units
+      troops[9].selectedCount = troops[9].count; // Select all Quantum units
+      troops[10].selectedCount = 1; // Select 1 hero unit
 
-      return false;
+      if (!this._user.getPotions().isActive(PotionType.BerserkPotion)) {
+        if (this._user.getPotions().hasPotion(PotionType.BerserkPotion)) {
+          await this._user.getPotions().usePotion(PotionType.BerserkPotion);
+        }
+      }
+
+      const combatInfo = await this._user
+        .getApi()
+        .getAttackTimeSecondsAndPower({
+          baseId: baseId,
+          distance: distance,
+          troops: troops,
+        });
+
+      if (!combatInfo) {
+        console.log(
+          new Date(),
+          this._user.getEmail(),
+          'selectTroopsAndCheckCombatInfo',
+          'No combat info found',
+        );
+
+        return false;
+      }
+
+      const attackerPower = combatInfo.totalAtkPower / 5;
+      const defenderPower = target.recommendedAttackPower;
+
+      if (attackerPower < defenderPower) {
+        console.log(
+          new Date(),
+          this._user.getEmail(),
+          'attackWeakestComet',
+          'Power is not enough',
+          combatInfo.totalAtkPower,
+          attackerPower,
+          defenderPower,
+        );
+
+        return false;
+      }
     }
 
     return combatInfo.time;

@@ -19,6 +19,18 @@ export class UpgradeConverterTask {
       return false;
     }
 
+    if (base.getStorage().isTier2Above(50000)) {
+      console.log(
+        new Date(),
+        base.getUser().getEmail(),
+        base.getName(),
+        'UpgradeConverterTask:do',
+        'no need converter',
+      );
+
+      return false;
+    }
+
     if (building.upgrading) {
       console.log(
         new Date(),

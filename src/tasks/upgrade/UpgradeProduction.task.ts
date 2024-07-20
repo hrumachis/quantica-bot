@@ -1,4 +1,4 @@
-import { MINE_BUILDING_TYPE } from '../../constants';
+import { CENTER_BUILDING_TYPE, MINE_BUILDING_TYPE } from '../../constants';
 
 export class UpgradeProductionTask {
   public static async do(base: any) {
@@ -13,6 +13,27 @@ export class UpgradeProductionTask {
 
     if (buildingT2) {
       try {
+        if (
+          !base
+            .getCenterBuildingsModel()
+            .hasAllTypes([
+              CENTER_BUILDING_TYPE.DiamondsStorage,
+              CENTER_BUILDING_TYPE.DioxideStorage,
+              CENTER_BUILDING_TYPE.GravitonsStorage,
+              CENTER_BUILDING_TYPE.DarkMatterStorage,
+            ])
+        ) {
+          console.log(
+            new Date(),
+            base.getUser().getEmail(),
+            base.getName(),
+            'UpgradeProductionTask:do',
+            'Missing tier2 storage buildings before upgrading tier2 production buildings',
+          );
+
+          return false;
+        }
+
         await base.upgradeProductionBuilding(buildingT2.id);
 
         console.log(
@@ -52,6 +73,21 @@ export class UpgradeProductionTask {
       ]);
 
     if (building) {
+      if (
+        building.level === building.maxLevel - 1 &&
+        !base.getResources().isTier2Above(999)
+      ) {
+        console.log(
+          new Date(),
+          base.getUser().getEmail(),
+          base.getName(),
+          'UpgradeProductionTask:do',
+          'Tier 2 resources not enough',
+        );
+
+        return false;
+      }
+
       try {
         await base.upgradeProductionBuilding(building.id);
 

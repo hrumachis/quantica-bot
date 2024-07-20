@@ -14,11 +14,16 @@ export enum PotionType {
   LuckPotion = 2,
   InstantPotion = 3,
   ExtraPotion = 4,
+  HeroPotion = 5,
   DurationPotion = 6,
   WorkPotion = 8,
   DiscountPotion = 9,
   ProductionPotion = 10,
   StoragePotion = 11,
+  BerserkPotion = 13,
+  HastePotion = 15,
+  TrainingPotion = 17,
+  MindPotion = 18,
   BendingPotion = 19,
 }
 
@@ -196,6 +201,14 @@ export class Potions {
 
   public async processEssentialPotions() {
     console.log(new Date(), 'Potions:processEssentialPotions');
+
+    try {
+      if (!this.isActive(PotionType.HeroPotion)) {
+        if (this.hasPotion(PotionType.HeroPotion)) {
+          await this.usePotion(PotionType.HeroPotion);
+        }
+      }
+    } catch (e) {}
 
     // Check if essential potions are running
     if (

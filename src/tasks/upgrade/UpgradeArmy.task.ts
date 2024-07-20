@@ -43,7 +43,16 @@ export class UpgradeArmyTask {
       return false;
     }
 
-    const conditionGroups = [[building.level < 30]];
+    const conditionGroups = [
+      [building.level < 30],
+      [building.level == 30, base.isTier2ResourcesAvailable(4000)],
+      [building.level == 31, base.isTier2ResourcesAvailable(6000)],
+      [building.level == 32, base.isTier2ResourcesAvailable(10000)],
+      [building.level == 33, base.isTier2ResourcesAvailable(14000)],
+      [building.level == 34, base.isTier2ResourcesAvailable(18000)],
+      [building.level == 35, base.isTier2ResourcesAvailable(22000)],
+      [building.level == 36, base.isTier2ResourcesAvailable(27000)],
+    ];
 
     if (!conditionGroups.some((conditions) => conditions.every(Boolean))) {
       console.log(

@@ -1,3 +1,4 @@
+import { PotionType } from './Potions';
 import { User } from './User.model';
 
 export interface IHero {
@@ -89,13 +90,18 @@ export class Expeditions {
 
     if (
       !this.isDoingExpeditions() &&
-      this.getTokens() >= this.calcExpeditionMinTokensByLevel(this._hero.lvl)
+      !this._user.getPotions().isActive(PotionType.LuckPotion) &&
+      this.getTokens() >=
+        this.calcExpeditionMinTokensByLevel(this._hero.lvl) * 5
     ) {
       console.log(
         new Date(),
         'process',
-        'Expeditions tokens are >= 30',
-        this.getTokens(),
+        `Expeditions tokens(${this.getTokens()}) are >= ${
+          this.calcExpeditionMinTokensByLevel(this._hero.lvl) * 5
+        } or LuckPotion is active (${this._user
+          .getPotions()
+          .isActive(PotionType.LuckPotion)})`,
       );
 
       this._doingExpeditions = true;
@@ -177,7 +183,7 @@ export class Expeditions {
       return 4;
     }
 
-    return 30; // need 5 but we wait for 30
+    return 5; // need 5 but we wait for 30
   }
 
   public calcExpeditionByLevel(level: number) {

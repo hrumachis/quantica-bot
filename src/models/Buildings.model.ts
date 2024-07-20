@@ -7,13 +7,14 @@ export interface IBuilding {
   type: number;
   spotId: number;
   upgrading: null | number;
+  downgrading: null | number;
 }
 
 export class Buildings {
   private list: IBuilding[] = [];
-  private name: string;
+  private name: 'base' | 'production';
 
-  constructor(name: string) {
+  constructor(name: 'base' | 'production') {
     this.name = name;
   }
 
@@ -77,6 +78,27 @@ export class Buildings {
     }
   }
 
+  public isAllMaxeLevel() {
+    if (
+      (this.name === 'base' && this.list.length < 30) ||
+      (this.name === 'production' && this.list.length < 20)
+    ) {
+      return false;
+    }
+
+    for (const building of this.list) {
+      if (building.type === 0) {
+        return false;
+      }
+
+      if (building.level < building.maxLevel) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   public isTypeAvailableBySchedule(type: number, isMain: boolean) {
     const nextBuildingCount = this.getBuildingsCount() + 1;
 
@@ -113,6 +135,16 @@ export class Buildings {
 
   public getBuildingsCount() {
     return this.list.filter((building) => building.type !== 0).length;
+  }
+
+  public getBuildingLevel(type: number) {
+    const building = this.findByType(type);
+
+    if (building === null) {
+      return 0;
+    }
+
+    return building.level;
   }
 
   public findByType(type: number) {
@@ -222,6 +254,18 @@ export class Buildings {
     }
 
     return true;
+  }
+
+  public findByTypesAndLevel(args: {
+    types: number[];
+    level: number;
+  }): IBuilding | null {
+    return (
+      this.list.find(
+        (building) =>
+          args.types.includes(building.type) && building.level === args.level,
+      ) || null
+    );
   }
 
   public findLowestLevelByTypes(types: number[]) {

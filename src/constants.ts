@@ -73,3 +73,15 @@ export enum POTION_NAME {
   '_1' = 'Luck potion',
   '_19' = 'Bending potion',
 }
+
+export type ITroopTypes =
+  | 't1'
+  | 't2'
+  | 't3'
+  | 't4'
+  | 't5'
+  | 't6'
+  | 't7'
+  | 't8'
+  | 't9'
+  | 't10';

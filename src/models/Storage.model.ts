@@ -31,8 +31,30 @@ export class Storage {
     );
   }
 
+  public getMinTier2() {
+    return Math.min(
+      this.r5.getValue(),
+      this.r6.getValue(),
+      this.r7.getValue(),
+      this.r8.getValue(),
+    );
+  }
+
   public isTier1Above(amount: number) {
     return this.getMinTier1() >= amount;
+  }
+
+  public isTier2Above(amount: number) {
+    return this.getMinTier2() >= amount;
+  }
+
+  public isAnyTier2Above(amount: number) {
+    return (
+      this.r5.getValue() >= amount ||
+      this.r6.getValue() >= amount ||
+      this.r7.getValue() >= amount ||
+      this.r8.getValue() >= amount
+    );
   }
 
   // ---> Setters

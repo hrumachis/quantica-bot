@@ -4,9 +4,9 @@ import { User } from './User.model';
 const upgradePriorityList = {
   army: [
     'a12',
-    'a10',
-    'a5',
     'a11',
+    'a5',
+    'a10',
     'a1',
     'a2',
     'a3',
@@ -17,7 +17,7 @@ const upgradePriorityList = {
     'a8',
     'a9',
   ],
-  self: ['s2', 's5', 's4', 's7', 's8', 's6', 's3', 's1'],
+  self: ['s2', 's5', 's6', 's3', 's1', 's8', 's7', 's4'],
   resources: [
     ['r9'],
     ['r5', 'r6', 'r7', 'r8'],

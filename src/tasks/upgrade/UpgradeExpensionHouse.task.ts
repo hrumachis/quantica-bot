@@ -58,11 +58,18 @@ export class UpgradeExpensionHouseTask {
         base.getStorage().isTier1Above(100000),
         base.getResources().isTier1Above(50000),
       ],
-      [
-        building.level < 20,
-        base.getStorage().isTier1Above(200000),
-        base.getResources().isTier1Above(200000),
-      ],
+      [building.level < 20, base.isTier1ResourcesAvailable(200000)],
+      [building.level < 30, base.isTier2ResourcesAvailable(10000)],
+      [building.level < 31, base.isTier2ResourcesAvailable(30000)],
+      [building.level < 32, base.isTier2ResourcesAvailable(35000)],
+      [building.level < 33, base.isTier2ResourcesAvailable(40000)],
+      [building.level < 34, base.isTier2ResourcesAvailable(45000)],
+      [building.level < 35, base.isTier2ResourcesAvailable(50000)],
+      [building.level == 35, base.isTier2ResourcesAvailable(56000)],
+      [building.level == 36, base.isTier2ResourcesAvailable(64000)],
+      [building.level == 37, base.isTier2ResourcesAvailable(72000)],
+      [building.level == 38, base.isTier2ResourcesAvailable(80000)],
+      [building.level == 39, base.isTier2ResourcesAvailable(88000)],
     ];
 
     if (!conditionGroups.some((conditions) => conditions.every(Boolean))) {

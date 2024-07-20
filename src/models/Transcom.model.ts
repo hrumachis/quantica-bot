@@ -221,18 +221,6 @@ export class Transcom {
 
     let traderResult = await this._user.getApi().traderGet(this._base.getId());
 
-    if (!traderResult.success) {
-      console.log(
-        new Date(),
-        this._user.getEmail(),
-        this._base.getName(),
-        'Failed to get trades',
-        traderResult,
-      );
-
-      return;
-    }
-
     if (traderResult.trades.length >= 4) {
       console.log(
         new Date(),
@@ -282,21 +270,10 @@ export class Transcom {
         .getApi()
         .traderGet(this._base.getId());
 
-      if (!traderNewResult.success) {
-        console.log(
-          new Date(),
-          this._user.getEmail(),
-          this._base.getName(),
-          'Failed to get new trades after sending resources to',
-          trade.baseId,
-        );
-
-        return;
-      }
+      const oldTrades = traderResult.trades;
 
       const newTradesOnly = traderNewResult.trades.filter(
-        (trade: any) =>
-          !traderResult.trades.find((t: any) => t.id === trade.id),
+        (trade: any) => !oldTrades.find((t: any) => t.id === trade.id),
       );
 
       if (!newTradesOnly.length) {

@@ -31,6 +31,14 @@ export const MINE_LAND_PRICE = {
     type: 't1',
     amount: 154000,
   },
+  13: {
+    type: 't2',
+    amount: 154000,
+  },
+  14: {
+    type: 't2',
+    amount: 220000,
+  },
   17: {
     type: 't2',
     amount: 637150,

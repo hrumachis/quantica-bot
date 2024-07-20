@@ -16,6 +16,7 @@ export class AddCenterLandTask {
         base.getName(),
         'AddCenterLandTask:price',
         'no price found for next center land',
+        base.getCenterBuildingsModel().getTotalCount() + 1,
         price,
       );
 

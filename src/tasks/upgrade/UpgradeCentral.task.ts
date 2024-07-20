@@ -84,6 +84,7 @@ export class UpgradeCentralTask {
         base.getStorage().isTier1Above(100000),
         base.getResources().isTier1Above(50000),
       ],
+      [central.level < 40, base.getResources().isTier2Above(10000)],
     ];
 
     if (!conditionGroups.some((conditions) => conditions.every(Boolean))) {

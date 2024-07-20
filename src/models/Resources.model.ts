@@ -20,22 +20,6 @@ export class Resources {
     return this.getMinTier2() >= amount;
   }
 
-  public getR1() {
-    return this.r1;
-  }
-
-  public getR2() {
-    return this.r2;
-  }
-
-  public getR3() {
-    return this.r3;
-  }
-
-  public getR4() {
-    return this.r4;
-  }
-
   public getTier1() {
     return {
       r1: this.r1.getValue(),

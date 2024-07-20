@@ -3,7 +3,7 @@ import { Base } from '../../models/Base.model';
 
 export class BuildConverterTask {
   static async do(base: Base) {
-    if (!base.isMain()) {
+    if (base.getResources().isTier2Above(30000)) {
       console.log(
         new Date(),
         base.getUser().getEmail(),
@@ -24,6 +24,18 @@ export class BuildConverterTask {
         base.getUser().getEmail(),
         base.getName(),
         'Converter already exists',
+      );
+
+      return false;
+    }
+
+    if (base.getStorage().isTier2Above(50000)) {
+      console.log(
+        new Date(),
+        base.getUser().getEmail(),
+        base.getName(),
+        'BuildConverterTask:do',
+        'no need converter',
       );
 
       return false;

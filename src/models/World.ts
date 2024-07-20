@@ -22,6 +22,18 @@ export class World {
       if (result.targets.length <= 0) {
         this._searchRadius += 1;
 
+        if (this._searchRadius > 50) {
+          console.log(
+            new Date(),
+            'findWeakestComet:searchRadiusExceeded',
+            this._searchRadius,
+          );
+
+          this._searchRadius = 50;
+
+          return null;
+        }
+
         return await this.findWeakestComet(args);
       }
 

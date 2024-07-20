@@ -1,4 +1,4 @@
-import { CENTER_BUILDING_TYPE } from '../../constants';
+import { CENTER_BUILDING_TYPE, MINE_BUILDING_TYPE } from '../../constants';
 import { Base } from '../../models/Base.model';
 
 export class UpgradeStorageTask {
@@ -15,6 +15,24 @@ export class UpgradeStorageTask {
 
     if (buildingT2) {
       try {
+        if (!base.getResources().isTier2Above(500)) {
+          throw new Error('Tier 2 resources not enough');
+        }
+
+        if (
+          base.getProductionBuildingsModel().findByTypesAndLevel({
+            types: [
+              MINE_BUILDING_TYPE.CarbonMine,
+              MINE_BUILDING_TYPE.TitaniumMine,
+              MINE_BUILDING_TYPE.AntimatterExtractor,
+              MINE_BUILDING_TYPE.DarkEssenceCollector,
+            ],
+            level: 99,
+          })
+        ) {
+          throw new Error('First upgrade mines to tier 2');
+        }
+
         await base.upgradeBuilding(buildingT2.id);
 
         console.log(

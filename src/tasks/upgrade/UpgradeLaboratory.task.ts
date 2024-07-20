@@ -44,9 +44,18 @@ export class UpgradeLaboratoryTask {
     }
 
     const conditionGroups = [
-      [building.level == 1 && base.getResources().isTier1Above(5000)],
-      [building.level == 2 && base.getResources().isTier1Above(6000)],
-      [building.level < 10],
+      [building.level == 1 && base.isTier1ResourcesAvailable(6000)],
+      [building.level == 2 && base.isTier1ResourcesAvailable(7000)],
+      [building.level <= 10 && base.isTier1ResourcesAvailable(18000)],
+      [building.level == 11 && base.isTier1ResourcesAvailable(20000)],
+      [building.level == 12 && base.isTier1ResourcesAvailable(20000)],
+      [building.level == 13 && base.isTier1ResourcesAvailable(22000)],
+      [building.level == 14 && base.isTier1ResourcesAvailable(24000)],
+      [building.level == 15 && base.isTier1ResourcesAvailable(26000)],
+      [building.level == 16 && base.isTier1ResourcesAvailable(28000)],
+      [building.level == 17 && base.isTier1ResourcesAvailable(32000)],
+      [building.level == 18 && base.isTier1ResourcesAvailable(35000)],
+      [building.level == 19 && base.isTier1ResourcesAvailable(38000)],
     ];
 
     if (!conditionGroups.some((conditions) => conditions.every(Boolean))) {

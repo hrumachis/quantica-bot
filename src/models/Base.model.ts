@@ -32,6 +32,11 @@ import { BuildConverterTask } from '../tasks/build/BuildConverter.task';
 import { UpgradeArmyTask } from '../tasks/upgrade/UpgradeArmy.task';
 import { UpgradeConverterTask } from '../tasks/upgrade/UpgradeConverter.task';
 import { UpgradeLaboratoryTask } from '../tasks/upgrade/UpgradeLaboratory.task';
+import { Converter } from './Converter';
+import { Laboratory } from './Laboratory';
+import { Army } from './Army';
+import { PotionType } from './Potions';
+import { DowngradeConverterTask } from '../tasks/downgrade/DowngradeConverter.task';
 
 export class Base {
   private readonly id: number;
@@ -44,6 +49,9 @@ export class Base {
   private buildings: Buildings = new Buildings('base');
   private buildingsProduction: Buildings = new Buildings('production');
   private readonly _transcom: Transcom;
+  private readonly _converter: Converter;
+  private readonly _laboratory: Laboratory;
+  private readonly _army: Army;
   private readonly _isMain: boolean;
 
   private user: User;
@@ -54,6 +62,9 @@ export class Base {
     this._isMain = isMain;
 
     this._transcom = new Transcom({ user: this.user, base: this });
+    this._converter = new Converter({ user: this.user, base: this });
+    this._laboratory = new Laboratory({ user: this.user, base: this });
+    this._army = new Army({ user: this.user, base: this });
   }
 
   // ---> Getters
@@ -69,7 +80,7 @@ export class Base {
     return this.user;
   }
 
-  public getProuction() {
+  public getProduction() {
     return this.production;
   }
 
@@ -89,8 +100,55 @@ export class Base {
     return this.buildingsProduction;
   }
 
+  public getArmy() {
+    return this._army;
+  }
+
   public isMain() {
     return this._isMain;
+  }
+
+  public isBuildingsMaxed() {
+    return (
+      this.getCenterBuildingsModel().isAllMaxeLevel() &&
+      this.getProductionBuildingsModel().isAllMaxeLevel()
+    );
+  }
+
+  public isTier1ResourcesAvailable(amount: number) {
+    if (
+      this.user.getPotions().isActive(PotionType.DiscountPotion) ||
+      this.user.getPotions().hasPotion(PotionType.DiscountPotion)
+    ) {
+      return this.resources.getMinTier1() >= amount * 0.5;
+    }
+
+    return this.resources.getMinTier1() >= amount;
+  }
+
+  public isTier2ResourcesAvailable(amount: number) {
+    if (
+      this.user.getPotions().isActive(PotionType.DiscountPotion) ||
+      this.user.getPotions().hasPotion(PotionType.DiscountPotion)
+    ) {
+      return this.resources.getMinTier2() >= amount * 0.5;
+    }
+
+    return this.resources.getMinTier2() >= amount;
+  }
+
+  public isTier1ResourcesAbovePercentage(percentage: number) {
+    return (
+      (this.resources.getMinTier1() / this.storage.getMinTier1()) * 100 >=
+      percentage
+    );
+  }
+
+  public isTier2ResourcesFull() {
+    return (
+      this.getResources().getMinTier2() / this.getStorage().getMinTier2() >=
+      0.95
+    );
   }
 
   // ---> Setters
@@ -189,12 +247,12 @@ export class Base {
 
   public async upgradeBuilding(buildingId: number) {
     await this.user.getApi().upgradeBaseBuilding(this.id, buildingId);
-    await this.getBuildings();
+    // await this.getBuildings();
   }
 
   public async upgradeProductionBuilding(buildingId: number) {
     await this.user.getApi().upgradeBaseProductionBuilding(this.id, buildingId);
-    await this.getBuildingsProduction();
+    // await this.getBuildingsProduction();
   }
 
   public checkIfUpgrading(buildings: any) {
@@ -255,6 +313,7 @@ export class Base {
     }
 
     const builingTasks = [
+      DowngradeConverterTask,
       UpgradeCentralTask,
       UpgradeBoosterTask,
       UpgradeExpensionHouseTask,
@@ -265,14 +324,14 @@ export class Base {
       UpgradeHospitalTask,
       UpgradeBasicDiscounterTask,
       BuildProductionTask,
-      BuildStorageTask,
+      BuildLaboratoryTask,
       BuildExpensionHouseTask,
       BuildTranscomTask,
       BuildBasicDiscounterTask,
       BuildBoosterTask,
-      BuildLaboratoryTask,
       BuildArmyTask,
       BuildConverterTask,
+      BuildStorageTask,
     ];
 
     try {
@@ -287,13 +346,31 @@ export class Base {
       );
 
       workerFor: for (let i = 0; i < freeWorkers; i++) {
+        console.log(
+          new Date(),
+          this.user.getEmail(),
+          this.name,
+          `lookingTaskForWorker:${i + 1}/${freeWorkers}`,
+        );
+
         for (let j = 0; j < builingTasks.length; j++) {
-          if (await builingTasks[j].do(this)) {
-            continue workerFor;
+          try {
+            if (await builingTasks[j].do(this)) {
+              continue workerFor;
+            }
+          } catch (e) {
+            if (e instanceof Error) {
+              console.log(
+                new Date(),
+                this.user.getEmail(),
+                this.name,
+                e.message,
+              );
+            }
           }
         }
 
-        if (Math.random() > 0.4) {
+        if (Math.random() > 0.7) {
           if (!(await UpgradeStorageTask.do(this))) {
             await UpgradeProductionTask.do(this);
           }
@@ -312,6 +389,9 @@ export class Base {
     await AddCenterLandTask.do(this);
     await AddMineLandTask.do(this);
     await this._transcom.process();
+    await this._converter.process();
+    await this._laboratory.process();
+    await this._army.process();
     await this.getUser().getClan().processBase(this);
     const doneTasks = this.tasks.getDoneTasks();
 
@@ -341,14 +421,23 @@ export class Base {
     }
 
     await this.update();
-    await this.checkToDoTasks();
+
+    if (!this.isBuildingsMaxed()) {
+      await this.checkToDoTasks();
+    } else {
+      console.log(
+        new Date(),
+        this.user.getEmail(),
+        this.name,
+        'All buildings are max level',
+      );
+    }
   }
 
   public async update() {
     const res = await this.user.getApi().getBaseBundle(this.id);
 
     this.tasks.setMaxTasks(res.totalWorkers);
-
     this.updateInventory(res.inventory);
 
     this.buildings.setList(

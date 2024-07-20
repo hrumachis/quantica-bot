@@ -46,6 +46,5 @@ export const BUILD_SCHEDULE = [
   {
     type: CENTER_BUILDING_TYPE.Converter,
     queue: 22,
-    onlyMain: true,
   },
 ];
